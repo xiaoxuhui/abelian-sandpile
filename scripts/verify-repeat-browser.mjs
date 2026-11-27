@@ -33,7 +33,8 @@ try{
    await page.locator('#pour-interval').focus();await page.keyboard.press('ArrowUp');assert.equal(await page.locator('#pour-interval').inputValue(),'138');
    await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#pour-interval').inputValue(),'137');
    await begin(page);await waitAdded(page,12);assert.deepEqual(await page.evaluate(()=>SandpileApp.pouring),{x:31,y:30,amount:4,interval:137});
-   assert.equal(await page.locator('#amount').isDisabled(),true);assert.equal(await page.locator('#pour-interval').isDisabled(),true);
+   assert.equal(await page.locator('#amount').isDisabled(),true);assert.equal(await page.locator('#pour-interval').isEnabled(),true);
+   await fill(page,'pour-interval',333);assert.equal(await page.evaluate(()=>SandpileApp.pouring.interval),333);
    assert.match(await page.locator('#pour-status').textContent(),/31, 30/);await page.screenshot({path:join(evidence,'desktop-repeat.png'),fullPage:true});
    await page.locator('#repeat-drop').click();await unchanged(page);assert.equal(await page.locator('#amount').isDisabled(),false);
  });
@@ -75,7 +76,16 @@ try{
    const c=await browser.newContext({viewport:{width:320,height:740},hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();observe(p);await p.goto(base);await ready(p);await fill(p,'amount',4);await fill(p,'pour-interval',250);
    assert.equal(await p.locator('#pour-interval').evaluate(el=>el.checkValidity()),true,'250ms must be valid on mobile');
    async function tap(){await p.locator('#repeat-drop').scrollIntoViewIfNeeded();const b=await p.locator('#repeat-drop').boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);}
-   await tap();await waitAdded(p,12);assert.equal(await p.evaluate(()=>SandpileApp.pouring.interval),250);await p.screenshot({path:join(evidence,'mobile-repeat.png'),fullPage:true});await tap();await unchanged(p);
+   await tap();await waitAdded(p,12);assert.equal(await p.evaluate(()=>SandpileApp.pouring.interval),250);
+   const input=p.locator('#pour-interval');assert.equal(await input.isEnabled(),true);
+   await input.tap();assert.equal(await input.evaluate(el=>document.activeElement===el),true);
+   await input.fill('137');await delay(300);assert.equal(await input.inputValue(),'137');
+   assert.equal(await p.evaluate(()=>SandpileApp.pouring.interval),250,'typing does not commit prematurely');
+   await input.press('Enter');assert.equal(await p.evaluate(()=>SandpileApp.pouring.interval),137);
+   await fill(p,'pour-interval',137.5);assert.equal(await p.evaluate(()=>SandpileApp.pouring.interval),137);assert.equal(await p.locator('#message').getAttribute('data-error'),'true');
+   await fill(p,'pour-interval',333);assert.equal(await p.evaluate(()=>SandpileApp.pouring.interval),333);
+   assert.match(await p.locator('#pour-status').textContent(),/333ms/);
+   await p.screenshot({path:join(evidence,'mobile-repeat.png'),fullPage:true});await tap();await unchanged(p);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await c.close();
  });
  await check('R08 offline built file supports repeat input and stops cleanly',async()=>{

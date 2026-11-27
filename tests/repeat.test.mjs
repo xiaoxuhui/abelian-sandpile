@@ -52,3 +52,20 @@ test('U31 cumulative limit stops automatically before a partial drop or numerica
   const before=C.clone(c.state);h.frame(100);assert.deepEqual(c.state,before);assert.equal(c.pouring,null);assert.equal(c.running,false);assert.match(error.message,/累计/);
   assert.throws(()=>c.startPour(0,0,3,100));assert.deepEqual(c.state,before);
 });
+
+test('U36 live interval edits preserve timing, locked input and the existing scheduled task',()=>{
+  const h=harness(),c=h.ctrl;c.startPour(32,32,1,500);h.frame(0);
+  const generation=c.generation,handle=c.handle,before=c.snapshot();
+  c.updatePourInterval(1000);
+  assert.deepEqual(c.snapshot(),before);assert.equal(c.lastPour,0);
+  assert.equal(c.generation,generation);assert.equal(c.handle,handle);assert.equal(h.tasks.length,1);
+  assert.deepEqual(c.pouring,{x:32,y:32,amount:1,interval:1000});assert.ok(Object.isFrozen(c.pouring));
+  h.frame(999);assert.equal(c.state.added,1);h.frame(1000);assert.equal(c.state.added,2);
+  c.updatePourInterval(137);assert.equal(c.state.added,2);
+  h.frame(1136);assert.equal(c.state.added,2);h.frame(1137);assert.equal(c.state.added,3);
+  const config=c.pouring,saved=c.snapshot(),tasks=h.tasks.length;
+  for(const value of [0,99,5001,137.5,NaN,Infinity]){
+    assert.throws(()=>c.updatePourInterval(value));assert.equal(c.pouring,config);assert.deepEqual(c.snapshot(),saved);assert.equal(h.tasks.length,tasks);
+  }
+  c.pause();assert.throws(()=>c.updatePourInterval(250));assert.equal(c.running,false);assert.equal(c.pouring,null);
+});
