@@ -1,0 +1,28 @@
+✔ U28 repeated input uses frozen cell/amount, interval and exact physics (7.4313ms)
+✔ U29 manual queue finishes first and ongoing avalanche creates no repeated queue (5.8945ms)
+✔ U30 every cancellation invalidates old loop frames; pause preserves the current experiment (12.5735ms)
+✔ U30 restart has one active generation and save-v1 never resumes automatic input (8.9012ms)
+✔ U31 invalid loop settings/mode reject without cancelling an existing valid loop (3.2334ms)
+✔ U31 cumulative limit stops automatically before a partial drop or numerical overflow (2.1551ms)
+✖ U36 live interval edits preserve timing, locked input and the existing scheduled task (2.1083ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.3948
+
+✖ failing tests:
+
+test at tests\repeat.test.mjs:56:1
+✖ U36 live interval edits preserve timing, locked input and the existing scheduled task (2.1083ms)
+  TypeError [Error]: c.updatePourInterval is not a function
+      at TestContext.<anonymous> (file:///D:/soft/abelian-sandpile/tests/repeat.test.mjs:59:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

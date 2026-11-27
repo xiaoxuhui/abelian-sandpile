@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///D:/soft/abelian-sandpile/scripts/verify-repeat-browser.mjs:36:73
+    at async check (file:///D:/soft/abelian-sandpile/scripts/verify-repeat-browser.mjs:20:31)
+    at async file:///D:/soft/abelian-sandpile/scripts/verify-repeat-browser.mjs:29:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1
